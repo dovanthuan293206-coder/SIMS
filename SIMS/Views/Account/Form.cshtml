@@ -1,0 +1,43 @@
+@model AccountFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["title"] = isNew ? "Add account" : "Edit account";
+    ViewData["page"] = "Account";
+    ViewData["breadcrumb"] = isNew ? "Create" : "Edit";
+}
+<div class="card mb-4"><div class="card-body">
+    <h4>@ViewData["title"]</h4>
+    <form asp-action="@(isNew ? "Create" : "Edit")" method="post" class="row g-3">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        @foreach (var name in new[] { "Username", "Email", "Password", "StudentId", "Phone", "Address" })
+        {
+            <div class="col-md-6">
+                <label class="form-label" for="@name">@(name == "StudentId" ? "Student ID (Student role only)" : name)</label>
+                <input class="form-control" id="@name" name="@name"
+                       type="@(name == "Password" ? "password" : "text")"
+                       value="@(name == "Password" ? "" : ViewData.Eval(name))" />
+                @if (name == "Password" && !isNew)
+                {
+                    <div class="form-text">Leave empty to keep the current password.</div>
+                }
+                <span class="text-danger">@Html.ValidationMessage(name)</span>
+            </div>
+        }
+        <div class="col-md-6">
+            <label class="form-label" asp-for="Role"></label>
+            <select class="form-select" asp-for="Role">
+                <option>Admin</option><option>Faculty</option><option>Student</option>
+            </select>
+            <span class="text-danger" asp-validation-for="Role"></span>
+        </div>
+        <div class="col-12 form-check ms-2">
+            <input class="form-check-input" asp-for="Locked" />
+            <label class="form-check-label" asp-for="Locked">Lock account</label>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div></div>

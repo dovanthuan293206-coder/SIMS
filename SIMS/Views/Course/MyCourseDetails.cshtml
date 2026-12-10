@@ -1,0 +1,23 @@
+@model Enrollment
+@{
+    ViewData["title"] = "Course details";
+    ViewData["page"] = "Course";
+    ViewData["breadcrumb"] = "Details";
+    var c = Model.Course;
+}
+<h4>@c.Code - @c.Title</h4>
+
+<div class="card mb-4">
+    <div class="card-header fw-semibold">Course information</div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Course code</dt><dd class="col-sm-9">@c.Code</dd>
+            <dt class="col-sm-3">Title</dt><dd class="col-sm-9">@c.Title</dd>
+            <dt class="col-sm-3">Credits</dt><dd class="col-sm-9">@c.Credits</dd>
+            <dt class="col-sm-3">Academic program</dt><dd class="col-sm-9">@c.Program</dd>
+            <dt class="col-sm-3">Class capacity</dt><dd class="col-sm-9">@c.Capacity</dd>
+            <dt class="col-sm-3">You enrolled on</dt><dd class="col-sm-9">@Model.EnrolledDate.ToString("yyyy-MM-dd")</dd>
+        </dl>
+    </div>
+</div>
+<a asp-action="MyCourses">&laquo; Back to my courses</a>

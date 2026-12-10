@@ -1,0 +1,140 @@
+@model SIMS.Models.DashboardViewModel
+
+@{
+    ViewData["title"] = "Dashboard";
+    ViewData["page"] = "Home";
+    ViewData["breadcrumb"] = "dashboard";
+    var isStudent = Model.Role == RoleNames.Student;
+}
+<div class="row mb-3">
+    <div class="col">
+        <h4>@(isStudent ? "My dashboard" : Model.Role + " dashboard")</h4>
+    </div>
+</div>
+
+@if (isStudent)
+{
+    if (Model.Profile is null)
+    {
+        <div class="alert alert-warning">Your account is not linked to a student record. Please contact the administrator.</div>
+    }
+    else
+    {
+        <div class="card mb-4">
+            <div class="card-header fw-semibold">My profile</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Student ID</dt><dd class="col-sm-9">@Model.Profile.StudentId</dd>
+                    <dt class="col-sm-3">Full name</dt><dd class="col-sm-9">@Model.Profile.FullName</dd>
+                    <dt class="col-sm-3">E-mail</dt><dd class="col-sm-9">@Model.Profile.Email</dd>
+                    <dt class="col-sm-3">Academic program</dt><dd class="col-sm-9">@Model.Profile.Program</dd>
+                    <dt class="col-sm-3">Entry year</dt><dd class="col-sm-9">@Model.Profile.EntryYear</dd>
+                    <dt class="col-sm-3">GPA</dt><dd class="col-sm-9">@Model.Profile.Gpa.ToString("0.00")</dd>
+                    <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@Model.Profile.Status</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header fw-semibold">My courses</div>
+            <div class="card-body">
+                @if (Model.MyCourses.Count == 0)
+                {
+                    <p class="text-body-secondary mb-0">You are not enrolled in any course yet.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle mb-0">
+                            <thead><tr><th>Code</th><th>Title</th><th>Credits</th><th>Enrolled on</th></tr></thead>
+                            <tbody>
+                            @foreach (var item in Model.MyCourses)
+                            {
+                                <tr>
+                                    <td>@item.Course.Code</td>
+                                    <td>@item.Course.Title</td>
+                                    <td>@item.Course.Credits</td>
+                                    <td>@item.EnrolledDate.ToString("yyyy-MM-dd")</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="row mb-4">
+        <div class="col-sm-4">
+            <div class="card text-white bg-primary"><div class="card-body"><div class="fs-3 fw-semibold">@Model.TotalStudents</div><div>Students</div></div></div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card text-white bg-info"><div class="card-body"><div class="fs-3 fw-semibold">@Model.TotalCourses</div><div>Courses</div></div></div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card text-white bg-success"><div class="card-body"><div class="fs-3 fw-semibold">@Model.TotalEnrollments</div><div>Enrollments</div></div></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header fw-semibold">Students by program</div>
+                <div class="card-body">
+                    @{
+                        var maxCount = Model.StudentsByProgram.Count == 0 ? 1 : Model.StudentsByProgram.Values.Max();
+                    }
+                    @foreach (var item in Model.StudentsByProgram.OrderByDescending(x => x.Value))
+                    {
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between"><span>@item.Key</span><strong>@item.Value</strong></div>
+                            <div class="progress" style="height: 8px">
+                                <div class="progress-bar" role="progressbar" style="width: @((int)(item.Value * 100.0 / maxCount))%"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header fw-semibold">Quick actions</div>
+                <div class="list-group list-group-flush">
+                    <a class="list-group-item list-group-item-action" asp-controller="Student" asp-action="Index">Browse and search students</a>
+                    <a class="list-group-item list-group-item-action" asp-controller="Course" asp-action="Index">View courses and rosters</a>
+                    @if (Model.Role == RoleNames.Admin)
+                    {
+                        <a class="list-group-item list-group-item-action" asp-controller="Student" asp-action="Create">Register a new student</a>
+                        <a class="list-group-item list-group-item-action" asp-controller="Course" asp-action="Create">Create a course</a>
+                        <a class="list-group-item list-group-item-action" asp-controller="StudentCourse" asp-action="Index">Assign students to courses</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header fw-semibold">Course occupancy</div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead><tr><th>Code</th><th>Title</th><th>Program</th><th>Enrolled</th></tr></thead>
+                    <tbody>
+                    @foreach (var c in Model.Courses)
+                    {
+                        <tr>
+                            <td>@c.Course.Code</td>
+                            <td>@c.Course.Title</td>
+                            <td>@c.Course.Program</td>
+                            <td>@c.Enrolled / @c.Course.Capacity @if (c.IsFull) { <span class="badge text-bg-danger ms-1">Full</span> }</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

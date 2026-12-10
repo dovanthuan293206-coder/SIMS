@@ -1,0 +1,16 @@
+@model CourseFormViewModel
+@{
+    ViewData["title"] = "Create course";
+    ViewData["page"] = "Course";
+    ViewData["breadcrumb"] = "Create";
+}
+<div class="card mb-4">
+    <div class="card-header fw-semibold">Create a course</div>
+    <div class="card-body">
+        <form asp-action="Create" method="post" novalidate>
+            <partial name="_CourseFields" model="Model" />
+            <button type="submit" class="btn btn-primary">Create course</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        </form>
+    </div>
+</div>

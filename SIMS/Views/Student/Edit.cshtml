@@ -1,0 +1,16 @@
+@model StudentFormViewModel
+@{
+    ViewData["title"] = "Edit student";
+    ViewData["page"] = "Student";
+    ViewData["breadcrumb"] = "Edit";
+}
+<div class="card mb-4">
+    <div class="card-header fw-semibold">Edit student @Model.StudentId</div>
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.StudentId" method="post" novalidate>
+            <partial name="_StudentFields" model="Model" />
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.StudentId">Cancel</a>
+        </form>
+    </div>
+</div>

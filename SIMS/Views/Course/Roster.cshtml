@@ -1,0 +1,46 @@
+@model RosterViewModel
+@{
+    ViewData["title"] = "Course roster";
+    ViewData["page"] = "Course";
+    ViewData["breadcrumb"] = "Roster";
+}
+<h4>@Model.Course.Code - @Model.Course.Title</h4>
+<p class="text-body-secondary">Program: @Model.Course.Program - Enrolled: @Model.Entries.Count / @Model.Course.Capacity @if (Model.Entries.Count > 0) { <text>- Class average GPA: <strong>@Model.Entries.Average(x => x.Student.Gpa).ToString("0.00")</strong></text> }</p>
+
+<div class="card mb-4">
+    <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+            <thead><tr><th>Student ID</th><th>Full name</th><th>Program</th><th class="text-end">GPA</th><th>Enrolled on</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var e in Model.Entries)
+            {
+                <tr>
+                    <td>@e.Student.StudentId</td>
+                    <td>@e.Student.FullName</td>
+                    <td>@e.Student.Program</td>
+                    <td class="text-end">
+                        <span class="badge @(e.Student.Gpa >= 3.2m ? "text-bg-success" : e.Student.Gpa >= 2.0m ? "text-bg-primary" : "text-bg-warning")">@e.Student.Gpa.ToString("0.00")</span>
+                    </td>
+                    <td>@e.EnrolledDate.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        @if (User.IsInRole(RoleNames.Admin))
+                        {
+                            <form asp-controller="StudentCourse" asp-action="Unenroll" method="post" class="d-inline"
+                                  onsubmit="return confirm('Remove this student from the course?');">
+                                <input type="hidden" name="courseId" value="@Model.Course.CourseId" />
+                                <input type="hidden" name="studentId" value="@e.Student.StudentId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Entries.Count == 0)
+            {
+                <tr><td colspan="6" class="text-body-secondary">No students are enrolled yet.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+<a asp-action="Index">&laquo; Back to courses</a>

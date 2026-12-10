@@ -1,0 +1,17 @@
+@model StudentFormViewModel
+@{
+    ViewData["title"] = "Register student";
+    ViewData["page"] = "Student";
+    ViewData["breadcrumb"] = "Register";
+}
+<div class="card mb-4">
+    <div class="card-header fw-semibold">Register a new student</div>
+    <div class="card-body">
+        <p class="text-body-secondary">Enter the personal details and academic record. The student ID is generated automatically and the status starts as Active.</p>
+        <form asp-action="Create" method="post" novalidate>
+            <partial name="_StudentFields" model="Model" />
+            <button type="submit" class="btn btn-primary">Register student</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        </form>
+    </div>
+</div>

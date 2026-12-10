@@ -1,0 +1,54 @@
+@model StudentFormViewModel
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" autocomplete="off" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="IdNumber" class="form-label"></label>
+        <input asp-for="IdNumber" class="form-control" inputmode="numeric" autocomplete="off" />
+        <span asp-validation-for="IdNumber" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="DateOfBirth" class="form-label"></label>
+        <input asp-for="DateOfBirth" type="date" class="form-control" />
+        <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" type="email" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" type="tel" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Phone" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Program" class="form-label"></label>
+        <select asp-for="Program" class="form-select" asp-items="@(new SelectList(AcademicPrograms.All))">
+            <option value="">-- choose a program --</option>
+        </select>
+        <span asp-validation-for="Program" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="EntryYear" class="form-label"></label>
+        <input asp-for="EntryYear" type="number" min="2000" max="2100" class="form-control" />
+        <span asp-validation-for="EntryYear" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Gpa" class="form-label"></label>
+        <input asp-for="Gpa" type="number" step="0.01" min="0" max="4" class="form-control" />
+        <span asp-validation-for="Gpa" class="text-danger"></span>
+    </div>
+    @if (!string.IsNullOrEmpty(Model.StudentId))
+    {
+        <div class="col-md-6 mb-3">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" class="form-select" asp-items="@(Html.GetEnumSelectList<StudentStatus>())"></select>
+        </div>
+    }
+</div>

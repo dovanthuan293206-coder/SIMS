@@ -1,0 +1,66 @@
+@model CourseListViewModel
+@{
+    ViewData["title"] = "Course";
+    ViewData["page"] = "Course";
+    ViewData["breadcrumb"] = "List";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Courses</h4>
+    @if (User.IsInRole(RoleNames.Admin))
+    {
+        <a class="btn btn-primary" asp-action="Create">Create course</a>
+    }
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-6">
+        <label for="program" class="form-label">Program</label>
+        <select id="program" name="program" class="form-select">
+            <option value="">All programs</option>
+            @foreach (var p in AcademicPrograms.All)
+            {
+                <option value="@p" selected="@(p == Model.Program)">@p</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-6">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Reset</a>
+    </div>
+</form>
+
+<div class="card mb-4">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle mb-0">
+            <thead><tr><th>Code</th><th>Title</th><th>Credits</th><th>Program</th><th>Enrolled</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var c in Model.Courses)
+            {
+                <tr>
+                    <td>@c.Course.Code</td>
+                    <td>@c.Course.Title</td>
+                    <td>@c.Course.Credits</td>
+                    <td>@c.Course.Program</td>
+                    <td>@c.Enrolled / @c.Course.Capacity @if (c.IsFull) { <span class="badge text-bg-danger ms-1">Full</span> }</td>
+                    <td class="text-nowrap">
+                        @if (!User.IsInRole(RoleNames.Student))
+                        {
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Roster" asp-route-id="@c.Course.CourseId">Roster</a>
+                        }
+                        @if (User.IsInRole(RoleNames.Admin))
+                        {
+                            <a class="btn btn-sm btn-outline-success" asp-controller="StudentCourse" asp-action="Index" asp-route-courseId="@c.Course.CourseId">Assign</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@c.Course.CourseId">Edit</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@c.Course.CourseId">Delete</a>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Courses.Count == 0)
+            {
+                <tr><td colspan="6" class="text-body-secondary">No courses found.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

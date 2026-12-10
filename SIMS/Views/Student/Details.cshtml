@@ -1,0 +1,68 @@
+@model StudentDetailsViewModel
+@{
+    ViewData["title"] = "Student";
+    ViewData["page"] = "Student";
+    ViewData["breadcrumb"] = "Details";
+    var s = Model.Student;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">@s.FullName</h4>
+    @if (User.IsInRole(RoleNames.Admin))
+    {
+        <div>
+            <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@s.StudentId">Edit</a>
+            <a class="btn btn-danger" asp-action="Delete" asp-route-id="@s.StudentId">Delete</a>
+        </div>
+    }
+</div>
+
+<div class="card mb-4">
+    <div class="card-header fw-semibold">Personal details and academic record</div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Student ID</dt><dd class="col-sm-9">@s.StudentId</dd>
+            <dt class="col-sm-3">ID number</dt><dd class="col-sm-9">@s.IdNumber</dd>
+            <dt class="col-sm-3">Date of birth</dt><dd class="col-sm-9">@s.DateOfBirth.ToString("yyyy-MM-dd")</dd>
+            <dt class="col-sm-3">E-mail</dt><dd class="col-sm-9">@s.Email</dd>
+            <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">@(string.IsNullOrEmpty(s.Phone) ? "-" : s.Phone)</dd>
+            <dt class="col-sm-3">Academic program</dt><dd class="col-sm-9">@s.Program</dd>
+            <dt class="col-sm-3">Entry year</dt><dd class="col-sm-9">@s.EntryYear</dd>
+            <dt class="col-sm-3">GPA</dt><dd class="col-sm-9">@s.Gpa.ToString("0.00")</dd>
+            <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@s.Status</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header fw-semibold">Enrolled courses</div>
+    <div class="card-body">
+        @if (Model.Courses.Count == 0)
+        {
+            <p class="text-body-secondary mb-0">This student is not enrolled in any course.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead><tr><th>Code</th><th>Title</th><th>Credits</th><th>Enrolled on</th></tr></thead>
+                    <tbody>
+                    @foreach (var item in Model.Courses)
+                    {
+                        <tr>
+                            <td>@item.Course.Code</td>
+                            <td>@item.Course.Title</td>
+                            <td>@item.Course.Credits</td>
+                            <td>@item.EnrolledDate.ToString("yyyy-MM-dd")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@if (!User.IsInRole(RoleNames.Student))
+{
+    <a asp-action="Index">&laquo; Back to the student list</a>
+}

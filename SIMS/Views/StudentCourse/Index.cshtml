@@ -1,0 +1,74 @@
+@model AssignViewModel
+@{
+    ViewData["title"] = "Assign students to courses";
+    ViewData["page"] = "Student Course";
+    ViewData["breadcrumb"] = "Assign";
+}
+<h4>Assign students to courses</h4>
+<p class="text-body-secondary">Choose a course. By default only active students of the same academic program are listed.</p>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-5">
+        <label for="courseId" class="form-label">Course</label>
+        <select id="courseId" name="courseId" class="form-select">
+            <option value="">-- choose a course --</option>
+            @foreach (var c in Model.AllCourses)
+            {
+                <option value="@c.CourseId" selected="@(Model.Course?.CourseId == c.CourseId)">@c.Code - @c.Title (@c.Program)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label for="q" class="form-label">Search students</label>
+        <input id="q" name="q" value="@Model.Keyword" class="form-control" />
+    </div>
+    <div class="col-md-2">
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="showAll" name="showAll" value="true" checked="@Model.ShowAll" />
+            <label class="form-check-label" for="showAll">Show all programs</label>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary">Load</button>
+    </div>
+</form>
+
+@if (Model.Course is not null)
+{
+    <div class="alert alert-info">
+        <strong>@Model.Course.Code - @Model.Course.Title</strong> (@Model.Course.Program):
+        @Model.Enrolled / @Model.Course.Capacity seats used, @Math.Max(0, Model.Course.Capacity - Model.Enrolled) free.
+    </div>
+
+    <form asp-action="Assign" method="post">
+        <input type="hidden" name="courseId" value="@Model.Course.CourseId" />
+        <div class="card mb-3">
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead><tr><th style="width:40px"></th><th>ID</th><th>Full name</th><th>Program</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @foreach (var s in Model.Candidates)
+                    {
+                        <tr>
+                            <td><input class="form-check-input" type="checkbox" name="studentIds" value="@s.StudentId" aria-label="Select @s.FullName" /></td>
+                            <td>@s.StudentId</td>
+                            <td>@s.FullName</td>
+                            <td>@s.Program</td>
+                            <td>@s.Status</td>
+                        </tr>
+                    }
+                    @if (Model.Candidates.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-body-secondary">No candidate students found (everyone eligible may already be enrolled).</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        @if (Model.Candidates.Count > 0)
+        {
+            <button type="submit" class="btn btn-success">Assign selected students</button>
+        }
+        <a class="btn btn-outline-secondary" asp-controller="Course" asp-action="Roster" asp-route-id="@Model.Course.CourseId">View roster</a>
+    </form>
+}

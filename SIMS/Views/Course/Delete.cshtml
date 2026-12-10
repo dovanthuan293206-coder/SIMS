@@ -1,0 +1,16 @@
+@model Course
+@{
+    ViewData["title"] = "Delete course";
+    ViewData["page"] = "Course";
+    ViewData["breadcrumb"] = "Delete";
+}
+<div class="card border-danger mb-4">
+    <div class="card-body">
+        <h4 class="text-danger">Delete course</h4>
+        <p>Are you sure you want to delete <strong>@Model.Code - @Model.Title</strong>? A course that still has enrolled students cannot be deleted.</p>
+        <form asp-action="Delete" asp-route-id="@Model.CourseId" method="post">
+            <button type="submit" class="btn btn-danger">Yes, delete</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        </form>
+    </div>
+</div>

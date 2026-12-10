@@ -1,0 +1,51 @@
+@model AssignResultViewModel
+@{
+    ViewData["title"] = "Assignment result";
+    ViewData["page"] = "Student Course";
+    ViewData["breadcrumb"] = "Result";
+}
+<h4>Assignment result for @Model.Course.Code - @Model.Course.Title</h4>
+
+<div class="card border-success mb-4">
+    <div class="card-header fw-semibold text-success">Assigned (@Model.Result.Assigned.Count)</div>
+    <div class="card-body">
+        @if (Model.Result.Assigned.Count == 0)
+        {
+            <p class="mb-0 text-body-secondary">No student was assigned.</p>
+        }
+        else
+        {
+            <ul class="mb-0">
+                @foreach (var a in Model.Result.Assigned)
+                {
+                    <li>@a.StudentId - @a.FullName</li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+<div class="card border-danger mb-4">
+    <div class="card-header fw-semibold text-danger">Rejected (@Model.Result.Rejected.Count)</div>
+    <div class="card-body">
+        @if (Model.Result.Rejected.Count == 0)
+        {
+            <p class="mb-0 text-body-secondary">No student was rejected.</p>
+        }
+        else
+        {
+            <table class="table mb-0">
+                <thead><tr><th>ID</th><th>Name</th><th>Reason</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Result.Rejected)
+                {
+                    <tr><td>@r.StudentId</td><td>@r.FullName</td><td>@r.Reason</td></tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<a class="btn btn-primary" asp-action="Index" asp-route-courseId="@Model.Course.CourseId">Assign more</a>
+<a class="btn btn-outline-secondary" asp-controller="Course" asp-action="Roster" asp-route-id="@Model.Course.CourseId">View roster</a>
