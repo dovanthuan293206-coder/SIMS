@@ -10,10 +10,18 @@ namespace SIMS.SimsDB
         public DbSet<Student> Students { get; set; }
         public DbSet<Course> Courses { get; set; }
         public DbSet<Enrollment> Enrollments { get; set; }
+        public DbSet<AcademicProgram> Programs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<AcademicProgram>(e =>
+            {
+                e.ToTable("Programs");
+                e.HasKey(p => p.Name);
+                e.Property(p => p.Name).HasMaxLength(50);
+            });
 
             modelBuilder.Entity<User>(e =>
             {

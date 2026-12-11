@@ -80,7 +80,15 @@ namespace SIMS.Common
 
     public static class AcademicPrograms
     {
-        public static readonly IReadOnlyList<string> All = new[] { "Computing", "Business", "Graphic Design", "Hospitality Management" };
+        // starts with the built-in majors; ProgramService.RefreshAsync replaces it with the list stored in the database
+        private static volatile IReadOnlyList<string> _all = new[] { "Computing", "Business", "Graphic Design", "Hospitality Management" };
+        public static IReadOnlyList<string> All => _all;
+        public static void Load(IEnumerable<string> names)
+        {
+            var list = names.Where(n => !string.IsNullOrWhiteSpace(n))
+                .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToArray();
+            if (list.Length > 0) _all = list;   // never leave the system without a program
+        }
         public static bool IsValid(string? program) => program is not null && All.Contains(program, StringComparer.OrdinalIgnoreCase);
     }
 

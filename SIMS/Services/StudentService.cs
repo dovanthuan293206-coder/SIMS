@@ -101,10 +101,10 @@ namespace SIMS.Services
                 return Result.Fail("Student not found.");
             }
 
-            //if ((await _enrollments.GetByStudentAsync(studentId)).Count > 0)
-            //{
-            //    return Result.Fail("This student is enrolled in courses. Remove the enrollments first.");
-            //}
+            if ((await _enrollments.GetByStudentAsync(studentId)).Count > 0)
+            {
+                return Result.Fail("This student is enrolled in courses. Remove the enrollments first.");
+            }
 
             return await _students.DeleteAsync(studentId) ? Result.Ok() : Result.Fail("Student could not be deleted.");
         }

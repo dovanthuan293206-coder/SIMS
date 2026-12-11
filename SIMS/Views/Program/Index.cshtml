@@ -1,0 +1,34 @@
+@using SIMS.Interfaces
+@model List<ProgramUsage>
+@{
+    ViewData["title"] = "Programs";
+    ViewData["page"] = "Program";
+    ViewData["breadcrumb"] = "List";
+}
+<h4 class="mb-3">Programs (majors)</h4>
+<form asp-action="Create" method="post" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <input class="form-control" name="name" maxlength="50" required placeholder="New program name, e.g. Data Science" />
+    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-primary">Add program</button></div>
+</form>
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>Program</th><th>Students</th><th>Courses</th><th>Actions</th></tr></thead>
+        <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.Name</td><td>@p.Students</td><td>@p.Courses</td>
+                <td>
+                    <form asp-action="Delete" method="post" onsubmit="return confirm('Delete this program?');">
+                        <input type="hidden" name="name" value="@p.Name" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger" disabled="@(p.Students + p.Courses > 0)">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+<p class="text-muted">A program that students or courses use cannot be deleted.</p>

@@ -28,6 +28,8 @@ namespace SIMS
 
             builder.Services.AddScoped<IAccountRepository, AccountRepository>();
             builder.Services.AddScoped<IAccountService, AccountService>();
+            builder.Services.AddScoped<IProgramRepository, ProgramRepository>();
+            builder.Services.AddScoped<IProgramService, ProgramService>();
 
             // security
             builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
@@ -81,6 +83,13 @@ namespace SIMS
             builder.Services.AddControllersWithViews();
 
             var app = builder.Build();
+
+            // load the majors added by administrators; keep the built-in list if the table does not exist yet
+            using (var scope = app.Services.CreateScope())
+            {
+                try { scope.ServiceProvider.GetRequiredService<IProgramService>().RefreshAsync().GetAwaiter().GetResult(); }
+                catch (Exception ex) { app.Logger.LogWarning(ex, "Could not load programs from the database; using the default list."); }
+            }
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
