@@ -1,0 +1,58 @@
+@model WeekViewModel
+@{
+    ViewData["title"] = "My timetable";
+    ViewData["page"] = "Timetable";
+    ViewData["breadcrumb"] = "Week";
+    var thisMonday = SIMS.Services.ScheduleService.MondayOf(DateTime.Today);
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h4 class="mb-0">My weekly timetable</h4>
+        <div class="text-body-secondary">@Model.WeekStart.ToString("dd/MM/yyyy") - @Model.WeekEnd.ToString("dd/MM/yyyy") &middot; @Model.SessionCount class(es)</div>
+    </div>
+    <div class="btn-group" role="group" aria-label="Week navigation">
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-date="@Model.WeekStart.AddDays(-7).Slug()">&laquo; Previous</a>
+        <a class="btn @(Model.WeekStart == thisMonday ? "btn-secondary disabled" : "btn-outline-secondary")" asp-action="Index">This week</a>
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-date="@Model.WeekStart.AddDays(7).Slug()">Next &raquo;</a>
+    </div>
+</div>
+
+@if (Model.SessionCount == 0)
+{
+    <div class="alert alert-info">No classes are scheduled for the courses you are enrolled in yet. Your lecturers add the weekly timetable.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-3">
+        @foreach (var day in Model.Days)
+        {
+            <div class="col">
+                <div class="card h-100 @(day.IsToday ? "border-primary" : "")">
+                    <div class="card-header fw-semibold @(day.IsToday ? "bg-primary text-white" : "")">
+                        @day.Date.DayOfWeek <small class="opacity-75">@day.Date.ToString("dd/MM")</small>
+                    </div>
+                    <div class="card-body p-2">
+                        @if (day.Sessions.Count == 0)
+                        {
+                            <div class="text-body-secondary small p-2">No classes</div>
+                        }
+                        @foreach (var item in day.Sessions)
+                        {
+                            <div class="border rounded p-2 mb-2">
+                                <div class="fw-semibold">@item.Session.Range()</div>
+                                <div>@item.Session.Course.Code - @item.Session.Course.Title</div>
+                                <div class="text-body-secondary small">
+                                    @(string.IsNullOrEmpty(item.Session.Room) ? "No room set" : "Room " + item.Session.Room)
+                                    @if (item.Session.Course.FacultyId is int fid && Model.FacultyNames.TryGetValue(fid, out var teacher))
+                                    {
+                                        <span> &middot; @teacher</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

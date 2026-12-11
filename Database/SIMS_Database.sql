@@ -5,13 +5,17 @@
    Tai khoan: admin/Admin@123, faculty1/Faculty@123, student1/Student@123
    Cot Users.Password luu hash PBKDF2-SHA256: PBKDF2$<iterations>$<salt base64>$<hash base64>
    Users.Status: 0 = hoat dong, 1 = bi khoa.
-   CANH BAO: script XOA va tao lai 4 bang Users, Students, Courses, Enrollments.
+   CANH BAO: script XOA va tao lai 4 bang Users, Students, Courses, Enrollments (va xoa ClassSessions, Attendance).
+   Sau khi chay script nay, chay tiep Add_Schedule_Attendance.sql (lich hoc, diem danh, giang vien phu trach khoa hoc).
    ===================================================================== */
 IF DB_ID(N'SimsDb') IS NULL CREATE DATABASE SimsDb;
 GO
 USE SimsDb;
 GO
 
+IF OBJECT_ID(N'dbo.Attendance',    N'U') IS NOT NULL DROP TABLE dbo.Attendance;     -- added by Add_Schedule_Attendance.sql
+IF OBJECT_ID(N'dbo.ClassSessions', N'U') IS NOT NULL DROP TABLE dbo.ClassSessions;  -- added by Add_Schedule_Attendance.sql
+IF OBJECT_ID(N'FK_Courses_Users', N'F') IS NOT NULL ALTER TABLE dbo.Courses DROP CONSTRAINT FK_Courses_Users;
 IF OBJECT_ID(N'dbo.Enrollments', N'U') IS NOT NULL DROP TABLE dbo.Enrollments;
 IF OBJECT_ID(N'dbo.Users',       N'U') IS NOT NULL DROP TABLE dbo.Users;
 IF OBJECT_ID(N'dbo.Courses',     N'U') IS NOT NULL DROP TABLE dbo.Courses;

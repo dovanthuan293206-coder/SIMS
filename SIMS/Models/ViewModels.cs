@@ -33,6 +33,8 @@ namespace SIMS.Models
     {
         public IReadOnlyList<CourseSummary> Courses { get; set; } = Array.Empty<CourseSummary>();
         public string? Program { get; set; }
+        /// <summary>Faculty user id -> username, to show who teaches each course.</summary>
+        public IReadOnlyDictionary<int, string> FacultyNames { get; set; } = new Dictionary<int, string>();
     }
 
     public class RosterViewModel

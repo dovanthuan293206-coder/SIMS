@@ -1,0 +1,60 @@
+@model AttendanceHomeViewModel
+@{
+    ViewData["title"] = "Attendance";
+    ViewData["page"] = "Attendance";
+    ViewData["breadcrumb"] = "Courses";
+}
+<h4 class="mb-3">Attendance</h4>
+
+@if (Model.Courses.Count == 0)
+{
+    <div class="alert alert-info">@(User.IsInRole(RoleNames.Admin) ? "There are no courses yet." : "You are not assigned to any course yet. Ask an administrator to assign you as the lecturer of a course.")</div>
+}
+else
+{
+    <div class="card mb-4">
+        <div class="card-header fw-semibold">Today's classes - @DateTime.Today.ToString("dddd dd/MM/yyyy")</div>
+        <div class="card-body">
+            @if (Model.Today.Count == 0)
+            {
+                <span class="text-body-secondary">You have no class today. Pick a course below to take attendance for an earlier class.</span>
+            }
+            @foreach (var item in Model.Today)
+            {
+                <div class="d-flex flex-wrap justify-content-between align-items-center border rounded p-2 mb-2">
+                    <div>
+                        <span class="fw-semibold">@item.Session.Range()</span> &middot; @item.Session.Course.Code - @item.Session.Course.Title
+                        <span class="text-body-secondary">@(string.IsNullOrEmpty(item.Session.Room) ? "" : "(Room " + item.Session.Room + ")")</span>
+                    </div>
+                    <a class="btn btn-sm btn-success" asp-action="Take" asp-route-courseId="@item.Session.CourseId" asp-route-date="@item.Date.Slug()">Take attendance</a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header fw-semibold">@(User.IsInRole(RoleNames.Admin) ? "All courses" : "My courses")</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Code</th><th>Title</th><th>Take attendance for date</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var c in Model.Courses)
+                {
+                    <tr>
+                        <td>@c.Code</td>
+                        <td>@c.Title</td>
+                        <td>
+                            <form method="get" asp-action="Take" class="d-flex gap-2">
+                                <input type="hidden" name="courseId" value="@c.CourseId" />
+                                <input type="date" name="date" class="form-control form-control-sm" style="max-width:11rem" value="@DateTime.Today.Slug()" max="@DateTime.Today.Slug()" required />
+                                <button type="submit" class="btn btn-sm btn-success">Open</button>
+                            </form>
+                        </td>
+                        <td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" asp-action="History" asp-route-courseId="@c.CourseId">History</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

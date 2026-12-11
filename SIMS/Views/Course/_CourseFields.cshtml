@@ -1,4 +1,7 @@
 @model CourseFormViewModel
+@{
+    var facultyItems = ViewData["Faculty"] as IEnumerable<SelectListItem> ?? Array.Empty<SelectListItem>();
+}
 <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
 
 <div class="row">
@@ -28,5 +31,13 @@
         <label asp-for="Capacity" class="form-label"></label>
         <input asp-for="Capacity" type="number" min="1" max="500" class="form-control" />
         <span asp-validation-for="Capacity" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="FacultyId" class="form-label"></label>
+        <select asp-for="FacultyId" class="form-select" asp-items="@facultyItems">
+            <option value="">-- not assigned --</option>
+        </select>
+        <div class="form-text">The lecturer sees this course in their schedule and attendance.</div>
+        <span asp-validation-for="FacultyId" class="text-danger"></span>
     </div>
 </div>

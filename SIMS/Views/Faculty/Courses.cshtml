@@ -1,0 +1,46 @@
+@model FacultyAssignViewModel
+@{
+    ViewData["title"] = "Assign courses";
+    ViewData["page"] = "Faculty";
+    ViewData["breadcrumb"] = "Courses";
+    var mine = Model.Courses.Count(c => c.Mine);
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h4 class="mb-0">Courses taught by @Model.Faculty.Username</h4>
+        <div class="text-body-secondary">@Model.Faculty.Email &middot; @mine course(s) assigned</div>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back to faculty</a>
+</div>
+
+<form asp-action="Courses" asp-route-id="@Model.Faculty.Id" method="post">
+    <div class="card mb-3">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead><tr><th style="width:3rem"></th><th>Code</th><th>Title</th><th>Program</th><th>Current lecturer</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model.Courses)
+                {
+                    <tr>
+                        <td><input class="form-check-input" type="checkbox" name="courseIds" value="@item.Course.CourseId" id="c-@item.Course.CourseId" checked="@item.Mine" /></td>
+                        <td><label for="c-@item.Course.CourseId">@item.Course.Code</label></td>
+                        <td>@item.Course.Title</td>
+                        <td>@item.Course.Program</td>
+                        <td>
+                            @if (item.Mine) { <span class="badge text-bg-success">@Model.Faculty.Username</span> }
+                            else if (item.OtherLecturer is not null) { <span class="text-body-secondary">@item.OtherLecturer</span> <small class="text-warning">(ticking moves it to @Model.Faculty.Username)</small> }
+                            else { <span class="text-body-secondary">not assigned</span> }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Courses.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-body-secondary">There are no courses yet.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Save assignments</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+</form>

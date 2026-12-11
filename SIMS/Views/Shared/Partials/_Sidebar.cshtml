@@ -2,6 +2,14 @@
     For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 *@
 @{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    bool IsCtrl(string c) => string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase);
+    bool IsAct(string c, string a) => IsCtrl(c) && string.Equals(act, a, StringComparison.OrdinalIgnoreCase);
+    var isAdmin = User.IsInRole("Admin");
+    var isFaculty = User.IsInRole("Faculty");
+    var isStudent = User.IsInRole("Student");
+    var myStudentId = User.FindFirst("StudentId")?.Value;
 }
 <div class="sidebar sidebar-dark sidebar-fixed border-end" id="sidebar">
     <div class="sidebar-header border-bottom">
@@ -26,106 +34,104 @@
         <button class="btn-close d-lg-none" type="button" data-coreui-theme="dark" aria-label="Close" onclick="coreui.Sidebar.getInstance(document.querySelector('#sidebar')).toggle()"></button>
     </div>
     <ul class="sidebar-nav" data-coreui="navigation" data-simplebar>
+        <li class="nav-title">Overview</li>
         <li class="nav-item">
-            <a class="nav-link" href="@Url.Action("Index", "Dashboard")">
-                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M425.706 142.294A240 240 0 0 0 16 312v88h144v-32H48v-56c0-114.691 93.309-208 208-208s208 93.309 208 208v56H352v32h144v-88a238.43 238.43 0 0 0-70.294-169.706" class="ci-primary" />
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M80 264h32v32H80zm160-136h32v32h-32zm-104 40h32v32h-32zm264 96h32v32h-32zm-102.778 71.1 69.2-144.173-28.85-13.848-69.183 144.135a64.141 64.141 0 1 0 28.833 13.886M256 416a32 32 0 1 1 32-32 32.036 32.036 0 0 1-32 32" class="ci-primary" />
-                </svg>
+            <a class="nav-link @((IsCtrl("Dashboard")) ? "active" : "")" href="@Url.Action("Index", "Dashboard")">
+                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.955 6.67c-2.036-2.036-4.848-3.295-7.955-3.295-6.213 0-11.25 5.037-11.25 11.25 0 0 0 0 0 0v0 4.125h6.75v-1.5h-5.25v-2.625c0-5.376 4.374-9.75 9.75-9.75s9.75 4.374 9.75 9.75v2.625h-5.25v1.5h6.75v-4.125c0-0.009 0-0.020 0-0.031 0-3.097-1.26-5.9-3.295-7.924l-0-0z" /><path d="M3.75 12.375h1.5v1.5h-1.5v-1.5z" /><path d="M11.25 6h1.5v1.5h-1.5v-1.5z" /><path d="M6.375 7.875h1.5v1.5h-1.5v-1.5z" /><path d="M18.75 12.375h1.5v1.5h-1.5v-1.5z" /><path d="M13.932 15.708l3.244-6.758-1.352-0.649-3.243 6.756c-0.177-0.037-0.379-0.058-0.587-0.058-1.66 0-3.007 1.346-3.007 3.007s1.346 3.007 3.007 3.007c1.66 0 3.007-1.346 3.007-3.007 0-0.92-0.413-1.743-1.063-2.294l-0.004-0.004zM12 19.5c-0.828 0-1.5-0.672-1.5-1.5s0.672-1.5 1.5-1.5c0.828 0 1.5 0.672 1.5 1.5v0c-0.001 0.828-0.672 1.499-1.5 1.5h-0z" /></svg>
                 Dashboard
             </a>
         </li>
-        <li class="nav-title">Managements</li>
-        @if (User.IsInRole("Admin") || User.IsInRole("Faculty"))
+        @if (isAdmin || isFaculty)
         {
+        <li class="nav-title">People</li>
         <li class="nav-item">
-            <a class="nav-link" href="@Url.Action("Index", "Student")">
-                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M425.706 142.294A240 240 0 0 0 16 312v88h144v-32H48v-56c0-114.691 93.309-208 208-208s208 93.309 208 208v56H352v32h144v-88a238.43 238.43 0 0 0-70.294-169.706" class="ci-primary" />
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M80 264h32v32H80zm160-136h32v32h-32zm-104 40h32v32h-32zm264 96h32v32h-32zm-102.778 71.1 69.2-144.173-28.85-13.848-69.183 144.135a64.141 64.141 0 1 0 28.833 13.886M256 416a32 32 0 1 1 32-32 32.036 32.036 0 0 1-32 32" class="ci-primary" />
-                </svg>
+            <a class="nav-link @((IsCtrl("Student") && !IsAct("Student", "Create")) ? "active" : "")" href="@Url.Action("Index", "Student")">
+                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.682 14.826l-3.016-1.974 1.161-2.129c0.269-0.5 0.427-1.093 0.428-1.724v-3.375c0-0.004 0-0.008 0-0.012 0-2.691-2.181-4.872-4.872-4.872-1.281 0-2.446 0.494-3.316 1.302l0.003-0.003 1.019 1.1c0.6-0.556 1.405-0.897 2.291-0.897 1.864 0 3.375 1.511 3.375 3.375 0 0.002 0 0.005 0 0.007v-0 3.375c-0 0.367-0.091 0.713-0.25 1.018l0.006-0.012-1.824 3.344 4.175 2.732c0.542 0.358 0.894 0.965 0.894 1.654 0 0.002 0 0.005-0 0.007v-0 2.508h-3.375v1.5h4.875v-4.008c0-0.003 0-0.006 0-0.009 0-1.211-0.62-2.277-1.56-2.898l-0.013-0.008z" /><path d="M14.932 16.326l-3.016-1.974 1.161-2.129c0.269-0.5 0.427-1.093 0.428-1.724v-3.375c-0.002-2.694-2.184-4.877-4.877-4.881h-0c-2.687 0-4.873 2.19-4.873 4.881v3.375c-0 0.005-0 0.011-0 0.017 0 0.624 0.156 1.212 0.432 1.726l-0.010-0.020 1.168 2.14-2.999 1.962c-0.953 0.629-1.573 1.695-1.573 2.905 0 0.002 0 0.004 0 0.006v-0l-0.023 4.012h15.754v-4.008c0-0.003 0-0.006 0-0.009 0-1.211-0.62-2.277-1.56-2.898l-0.013-0.008zM15.004 21.75h-12.746l0.015-2.508c0-0.002 0-0.004 0-0.007 0-0.689 0.352-1.295 0.887-1.649l0.007-0.005 4.157-2.72-1.831-3.356c-0.151-0.29-0.239-0.633-0.239-0.997 0-0.003 0-0.006 0-0.009v0-3.375c0-1.864 1.511-3.375 3.375-3.375s3.375 1.511 3.375 3.375v0 3.375c-0 0.367-0.091 0.713-0.25 1.018l0.006-0.012-1.824 3.344 4.175 2.732c0.542 0.358 0.894 0.965 0.894 1.654 0 0.002 0 0.005-0 0.007v-0z" /></svg>
                 Students
             </a>
         </li>
         }
-        @if (User.IsInRole("Admin"))
+        @if (isAdmin)
         {
         <li class="nav-item">
-            <a class="nav-link" href="@Url.Action("Create", "Student")">
-                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M425.706 142.294A240 240 0 0 0 16 312v88h144v-32H48v-56c0-114.691 93.309-208 208-208s208 93.309 208 208v56H352v32h144v-88a238.43 238.43 0 0 0-70.294-169.706" class="ci-primary" />
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M80 264h32v32H80zm160-136h32v32h-32zm-104 40h32v32h-32zm264 96h32v32h-32zm-102.778 71.1 69.2-144.173-28.85-13.848-69.183 144.135a64.141 64.141 0 1 0 28.833 13.886M256 416a32 32 0 1 1 32-32 32.036 32.036 0 0 1-32 32" class="ci-primary" />
-                </svg>
+            <a class="nav-link @((IsAct("Student", "Create")) ? "active" : "")" href="@Url.Action("Create", "Student")">
+                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.75 0.75c-2.898 0.003-5.247 2.352-5.25 5.25v3.735c0.001 0.658 0.17 1.277 0.468 1.815l-0.010-0.019 1.287 2.359-3.414 2.219c-1.033 0.676-1.706 1.828-1.706 3.137 0 0.002 0 0.005 0 0.007v-0 3.997h13.5v-1.5h-12v-2.497c0-0.001 0-0.003 0-0.004 0-0.785 0.404-1.477 1.015-1.877l0.009-0.005 4.578-2.976-1.952-3.578c-0.173-0.311-0.274-0.682-0.275-1.077v-3.735c0-2.071 1.679-3.75 3.75-3.75s3.75 1.679 3.75 3.75v0 3.735c-0 0.395-0.102 0.766-0.281 1.089l0.006-0.012-1.952 3.579 3.352 2.179v-1.789l-1.37-0.89 1.287-2.359c0.288-0.519 0.457-1.137 0.458-1.796v-3.735c-0.003-2.898-2.352-5.247-5.25-5.25h-0z" /><path d="M19.875 18.75v-3h-1.5v3h-3v1.5h3v3h1.5v-3h3v-1.5h-3z" /></svg>
                 Register student
             </a>
         </li>
-        }
         <li class="nav-item">
-            <a class="nav-link" href="@Url.Action("Index", "Course")">
-                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M425.706 142.294A240 240 0 0 0 16 312v88h144v-32H48v-56c0-114.691 93.309-208 208-208s208 93.309 208 208v56H352v32h144v-88a238.43 238.43 0 0 0-70.294-169.706" class="ci-primary" />
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M80 264h32v32H80zm160-136h32v32h-32zm-104 40h32v32h-32zm264 96h32v32h-32zm-102.778 71.1 69.2-144.173-28.85-13.848-69.183 144.135a64.141 64.141 0 1 0 28.833 13.886M256 416a32 32 0 1 1 32-32 32.036 32.036 0 0 1-32 32" class="ci-primary" />
-                </svg>
+            <a class="nav-link @((IsCtrl("Faculty")) ? "active" : "")" href="@Url.Action("Index", "Faculty")">
+                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.25 16.436l-5.25 2.953-5.25-2.953v-3.12l-1.5-0.833v4.831l6.75 3.797 6.75-3.797v-4.831l-1.5 0.833v3.12z" /><path d="M12 2.155l-10.5 5.444v1.3l10.5 5.833 9-5v4.142h1.5v-6.275zM19.5 8.85l-7.5 4.167-8.54-4.744 8.54-4.428 8.54 4.428z" /></svg>
+                Faculty
+            </a>
+        </li>
+        }
+        <li class="nav-title">Academics</li>
+        <li class="nav-item">
+            <a class="nav-link @((IsCtrl("Course")) ? "active" : "")" href="@Url.Action("Index", "Course")">
+                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.766 18.75h16.984v-18h-17.031c-1.568 0.005-2.839 1.275-2.844 2.843v16.575h0.001c-0 0.007-0.001 0.014-0.001 0.021 0 1.659 1.302 3.061 2.844 3.061h17.031v-1.5h-17.031c-0.703 0-1.344-0.744-1.344-1.561 0-0.78 0.637-1.439 1.391-1.439zM16.875 2.266v8.101l-2.269-1.992-2.231 1.98v-8.089zM10.875 2.25v10.125h1.483l2.254-2 2.278 2h1.486v-10.125h1.875v15h-13.871l-0.004-15zM4.719 2.25h0.156l0.004 15h-0.113c-0.512 0-0.991 0.137-1.404 0.377l0.013-0.007v-14.014c0-0.001 0-0.003 0-0.004 0-0.744 0.601-1.347 1.343-1.351h0z" /></svg>
                 Courses
             </a>
         </li>
-        @if (User.IsInRole("Admin"))
+        @if (isAdmin)
         {
         <li class="nav-item">
-            <a class="nav-link" href="@Url.Action("Index", "StudentCourse")">
-                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M425.706 142.294A240 240 0 0 0 16 312v88h144v-32H48v-56c0-114.691 93.309-208 208-208s208 93.309 208 208v56H352v32h144v-88a238.43 238.43 0 0 0-70.294-169.706" class="ci-primary" />
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M80 264h32v32H80zm160-136h32v32h-32zm-104 40h32v32h-32zm264 96h32v32h-32zm-102.778 71.1 69.2-144.173-28.85-13.848-69.183 144.135a64.141 64.141 0 1 0 28.833 13.886M256 416a32 32 0 1 1 32-32 32.036 32.036 0 0 1-32 32" class="ci-primary" />
-                </svg>
-                Assign Students to Courses
-            </a>
-        </li>
-        }
-        @if (User.IsInRole("Admin"))
-        {
-        <li class="nav-item">
-            <a class="nav-link" href="@Url.Action("Index", "Account")">
-                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M425.706 142.294A240 240 0 0 0 16 312v88h144v-32H48v-56c0-114.691 93.309-208 208-208s208 93.309 208 208v56H352v32h144v-88a238.43 238.43 0 0 0-70.294-169.706" class="ci-primary" />
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M80 264h32v32H80zm160-136h32v32h-32zm-104 40h32v32h-32zm264 96h32v32h-32zm-102.778 71.1 69.2-144.173-28.85-13.848-69.183 144.135a64.141 64.141 0 1 0 28.833 13.886M256 416a32 32 0 1 1 32-32 32.036 32.036 0 0 1-32 32" class="ci-primary" />
-                </svg>
-                Accounts
+            <a class="nav-link @((IsCtrl("StudentCourse")) ? "active" : "")" href="@Url.Action("Index", "StudentCourse")">
+                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.504 8.139l-3.669 3.669 2.907 2.907-0.002 0.002 3.139 3.139 0.534 0.53 3.139-3.139 0.528-0.532 9.481-9.481-3.669-3.669-9.481 9.481zM21.439 5.233l-11.031 11.031-1.548-1.548 0.002-0.002-2.907-2.907 1.548-1.548 2.907 2.907 9.481-9.481z" /><path d="M21 21.75h-18.75v-18.75h14.073l1.5-1.5h-17.073v21.75h21.75v-14.855l-1.5 1.5v11.855z" /></svg>
+                Assign students
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" href="@Url.Action("Index", "Program")">
-                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M425.706 142.294A240 240 0 0 0 16 312v88h144v-32H48v-56c0-114.691 93.309-208 208-208s208 93.309 208 208v56H352v32h144v-88a238.43 238.43 0 0 0-70.294-169.706" class="ci-primary" />
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M80 264h32v32H80zm160-136h32v32h-32zm-104 40h32v32h-32zm264 96h32v32h-32zm-102.778 71.1 69.2-144.173-28.85-13.848-69.183 144.135a64.141 64.141 0 1 0 28.833 13.886M256 416a32 32 0 1 1 32-32 32.036 32.036 0 0 1-32 32" class="ci-primary" />
-                </svg>
+            <a class="nav-link @((IsCtrl("Program")) ? "active" : "")" href="@Url.Action("Index", "Program")">
+                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.872 7.599l-10.5-6c-0.107-0.062-0.235-0.099-0.372-0.099s-0.265 0.037-0.376 0.101l0.004-0.002-10.5 6c-0.227 0.132-0.378 0.374-0.378 0.651 0 0.285 0.158 0.532 0.392 0.659l0.004 0.002 10.5 5.625c0.102 0.056 0.224 0.089 0.354 0.089s0.252-0.033 0.358-0.091l-0.004 0.002 10.5-5.625c0.237-0.129 0.396-0.377 0.396-0.661 0-0.277-0.15-0.519-0.374-0.649l-0.004-0.002zM12 13.024l-8.951-4.795 8.951-5.115 8.951 5.115z" /><path d="M1.5 11.182v1.712l10.139 5.576c0.104 0.058 0.229 0.093 0.361 0.093s0.257-0.034 0.365-0.095l-0.004 0.002 10.139-5.576v-1.712l-10.5 5.775z" /><path d="M1.5 15.3v1.7l10.147 5.412c0.102 0.056 0.224 0.088 0.353 0.088s0.251-0.033 0.357-0.090l-0.004 0.002 10.147-5.412v-1.7l-10.5 5.6z" /></svg>
                 Programs
             </a>
         </li>
+        <li class="nav-title">System</li>
+        <li class="nav-item">
+            <a class="nav-link @((IsCtrl("Account")) ? "active" : "")" href="@Url.Action("Index", "Account")">
+                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 9.375v-2.625c0-3.314-2.686-6-6-6s-6 2.686-6 6v0 2.625h-1.875v6c0 4.342 3.533 7.875 7.875 7.875s7.875-3.533 7.875-7.875v-6zM7.5 6.75c0-2.485 2.015-4.5 4.5-4.5s4.5 2.015 4.5 4.5v0 2.625h-9zM18.375 15.375c0 3.515-2.86 6.375-6.375 6.375s-6.375-2.86-6.375-6.375v-4.5h12.75z" /></svg>
+                Accounts
+            </a>
+        </li>
         }
-        @if (User.IsInRole("Student"))
+        @if (isFaculty || isAdmin)
         {
-            var myStudentId = User.FindFirst("StudentId")?.Value;
-            if (!string.IsNullOrEmpty(myStudentId))
-            {
-                <li class="nav-item">
-                    <a class="nav-link" href="@Url.Action("MyCourses", "Course")">
-                        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M425.706 142.294A240 240 0 0 0 16 312v88h144v-32H48v-56c0-114.691 93.309-208 208-208s208 93.309 208 208v56H352v32h144v-88a238.43 238.43 0 0 0-70.294-169.706" class="ci-primary" />
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M80 264h32v32H80zm160-136h32v32h-32zm-104 40h32v32h-32zm264 96h32v32h-32zm-102.778 71.1 69.2-144.173-28.85-13.848-69.183 144.135a64.141 64.141 0 1 0 28.833 13.886M256 416a32 32 0 1 1 32-32 32.036 32.036 0 0 1-32 32" class="ci-primary" />
-                </svg>
-                        My courses
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="@Url.Action("Details", "Student", new { id = myStudentId })">
-                        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M425.706 142.294A240 240 0 0 0 16 312v88h144v-32H48v-56c0-114.691 93.309-208 208-208s208 93.309 208 208v56H352v32h144v-88a238.43 238.43 0 0 0-70.294-169.706" class="ci-primary" />
-                    <path fill="var(--ci-primary-color, currentcolor)" d="M80 264h32v32H80zm160-136h32v32h-32zm-104 40h32v32h-32zm264 96h32v32h-32zm-102.778 71.1 69.2-144.173-28.85-13.848-69.183 144.135a64.141 64.141 0 1 0 28.833 13.886M256 416a32 32 0 1 1 32-32 32.036 32.036 0 0 1-32 32" class="ci-primary" />
-                </svg>
-                        My profile
-                    </a>
-                </li>
-            }
+        <li class="nav-title">Teaching</li>
+        <li class="nav-item">
+            <a class="nav-link @((IsCtrl("Schedule")) ? "active" : "")" href="@Url.Action("Index", "Schedule")">
+                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.125 4.5h-4.125v-2.625h-1.5v2.625h-9v-2.625h-1.5v2.625h-4.125c-0.621 0.001-1.124 0.504-1.125 1.125v15.75c0.001 0.621 0.504 1.124 1.125 1.125h20.25c0.621-0.001 1.124-0.504 1.125-1.125v-15.75c-0.001-0.621-0.504-1.124-1.125-1.125h-0zM21.75 21h-19.5v-15h3.75v1.875h1.5v-1.875h9v1.875h1.5v-1.875h3.75z" /><path d="M5.25 10.5h1.5v1.5h-1.5v-1.5z" /><path d="M9.375 10.5h1.5v1.5h-1.5v-1.5z" /><path d="M13.125 10.5h1.5v1.5h-1.5v-1.5z" /><path d="M17.25 10.5h1.5v1.5h-1.5v-1.5z" /><path d="M5.25 13.875h1.5v1.5h-1.5v-1.5z" /><path d="M9.375 13.875h1.5v1.5h-1.5v-1.5z" /><path d="M13.125 13.875h1.5v1.5h-1.5v-1.5z" /><path d="M17.25 13.875h1.5v1.5h-1.5v-1.5z" /><path d="M5.25 17.25h1.5v1.5h-1.5v-1.5z" /><path d="M9.375 17.25h1.5v1.5h-1.5v-1.5z" /><path d="M13.125 17.25h1.5v1.5h-1.5v-1.5z" /><path d="M17.25 17.25h1.5v1.5h-1.5v-1.5z" /></svg>
+                My schedule
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @((IsCtrl("Attendance")) ? "active" : "")" href="@Url.Action("Index", "Attendance")">
+                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.504 8.139l-3.669 3.669 2.907 2.907-0.002 0.002 3.139 3.139 0.534 0.53 3.139-3.139 0.528-0.532 9.481-9.481-3.669-3.669-9.481 9.481zM21.439 5.233l-11.031 11.031-1.548-1.548 0.002-0.002-2.907-2.907 1.548-1.548 2.907 2.907 9.481-9.481z" /><path d="M21 21.75h-18.75v-18.75h14.073l1.5-1.5h-17.073v21.75h21.75v-14.855l-1.5 1.5v11.855z" /></svg>
+                Attendance
+            </a>
+        </li>
+        }
+        @if (isStudent && !string.IsNullOrEmpty(myStudentId))
+        {
+        <li class="nav-title">My study</li>
+        <li class="nav-item">
+            <a class="nav-link @((IsCtrl("StudentSchedule")) ? "active" : "")" href="@Url.Action("Index", "StudentSchedule")">
+                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.125 4.5h-4.125v-2.625h-1.5v2.625h-9v-2.625h-1.5v2.625h-4.125c-0.621 0.001-1.124 0.504-1.125 1.125v15.75c0.001 0.621 0.504 1.124 1.125 1.125h20.25c0.621-0.001 1.124-0.504 1.125-1.125v-15.75c-0.001-0.621-0.504-1.124-1.125-1.125h-0zM21.75 21h-19.5v-15h3.75v1.875h1.5v-1.875h9v1.875h1.5v-1.875h3.75z" /><path d="M5.25 10.5h1.5v1.5h-1.5v-1.5z" /><path d="M9.375 10.5h1.5v1.5h-1.5v-1.5z" /><path d="M13.125 10.5h1.5v1.5h-1.5v-1.5z" /><path d="M17.25 10.5h1.5v1.5h-1.5v-1.5z" /><path d="M5.25 13.875h1.5v1.5h-1.5v-1.5z" /><path d="M9.375 13.875h1.5v1.5h-1.5v-1.5z" /><path d="M13.125 13.875h1.5v1.5h-1.5v-1.5z" /><path d="M17.25 13.875h1.5v1.5h-1.5v-1.5z" /><path d="M5.25 17.25h1.5v1.5h-1.5v-1.5z" /><path d="M9.375 17.25h1.5v1.5h-1.5v-1.5z" /><path d="M13.125 17.25h1.5v1.5h-1.5v-1.5z" /><path d="M17.25 17.25h1.5v1.5h-1.5v-1.5z" /></svg>
+                My timetable
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @((IsAct("Course", "MyCourses") || IsAct("Course", "MyCourseDetails")) ? "active" : "")" href="@Url.Action("MyCourses", "Course")">
+                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.766 18.75h16.984v-18h-17.031c-1.568 0.005-2.839 1.275-2.844 2.843v16.575h0.001c-0 0.007-0.001 0.014-0.001 0.021 0 1.659 1.302 3.061 2.844 3.061h17.031v-1.5h-17.031c-0.703 0-1.344-0.744-1.344-1.561 0-0.78 0.637-1.439 1.391-1.439zM16.875 2.266v8.101l-2.269-1.992-2.231 1.98v-8.089zM10.875 2.25v10.125h1.483l2.254-2 2.278 2h1.486v-10.125h1.875v15h-13.871l-0.004-15zM4.719 2.25h0.156l0.004 15h-0.113c-0.512 0-0.991 0.137-1.404 0.377l0.013-0.007v-14.014c0-0.001 0-0.003 0-0.004 0-0.744 0.601-1.347 1.343-1.351h0z" /></svg>
+                My courses
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @((IsAct("Student", "Details")) ? "active" : "")" href="@Url.Action("Details", "Student", new { id = myStudentId })">
+                <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.294 16.109l-3.414-2.219 1.287-2.359c0.288-0.519 0.457-1.137 0.458-1.796v-3.735c0-2.9-2.351-5.25-5.25-5.25s-5.25 2.351-5.25 5.25v0 3.735c0.001 0.658 0.17 1.277 0.468 1.815l-0.010-0.019 1.287 2.359-3.414 2.219c-1.033 0.676-1.706 1.828-1.706 3.137 0 0.002 0 0.005 0 0.007v-0 3.997h17.25v-3.997c0-0.002 0-0.005 0-0.007 0-1.309-0.673-2.461-1.692-3.128l-0.014-0.009zM19.5 21.75h-14.25v-2.497c0-0.001 0-0.003 0-0.004 0-0.785 0.404-1.477 1.015-1.877l0.009-0.005 4.578-2.976-1.952-3.578c-0.173-0.311-0.274-0.682-0.275-1.077v-3.735c0-2.071 1.679-3.75 3.75-3.75s3.75 1.679 3.75 3.75v0 3.735c-0 0.395-0.102 0.766-0.281 1.089l0.006-0.012-1.952 3.579 4.578 2.976c0.62 0.406 1.024 1.097 1.024 1.882 0 0.001 0 0.003 0 0.004v-0z" /></svg>
+                My profile
+            </a>
+        </li>
         }
     </ul>
     <div class="sidebar-footer border-top d-none d-md-flex">

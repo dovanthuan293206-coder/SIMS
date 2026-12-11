@@ -1,0 +1,14 @@
+@model User
+@{
+    ViewData["title"] = "Delete faculty member";
+    ViewData["page"] = "Faculty";
+    ViewData["breadcrumb"] = "Delete";
+}
+<div class="card border-danger mb-4"><div class="card-body">
+    <h4 class="text-danger">Delete faculty member</h4>
+    <p>Delete the faculty account <strong>@Model.Username</strong> (@Model.Email)? This cannot be undone.</p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div></div>

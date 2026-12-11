@@ -1,0 +1,49 @@
+@model SessionFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["title"] = isNew ? "Add class slot" : "Edit class slot";
+    ViewData["page"] = "Schedule";
+    ViewData["breadcrumb"] = isNew ? "Create" : "Edit";
+}
+<div class="card mb-4"><div class="card-body">
+    <h4>@ViewData["title"]</h4>
+    <form asp-action="@(isNew ? "Create" : "Edit")" method="post" class="row g-3" novalidate>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="col-md-6">
+            <label class="form-label" asp-for="CourseId"></label>
+            <select class="form-select" asp-for="CourseId">
+                <option value="">-- choose a course --</option>
+                @foreach (var c in Model.Courses ?? Array.Empty<Course>())
+                {
+                    <option value="@c.CourseId" selected="@(c.CourseId == Model.CourseId)">@c.Code - @c.Title</option>
+                }
+            </select>
+            <span class="text-danger" asp-validation-for="CourseId"></span>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" asp-for="DayOfWeek"></label>
+            <select class="form-select" asp-for="DayOfWeek" asp-items="@Html.GetEnumSelectList<DayOfWeek>()"></select>
+            <span class="text-danger" asp-validation-for="DayOfWeek"></span>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" asp-for="StartTime"></label>
+            <input class="form-control" asp-for="StartTime" type="time" />
+            <span class="text-danger" asp-validation-for="StartTime"></span>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" asp-for="EndTime"></label>
+            <input class="form-control" asp-for="EndTime" type="time" />
+            <span class="text-danger" asp-validation-for="EndTime"></span>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" asp-for="Room"></label>
+            <input class="form-control" asp-for="Room" placeholder="e.g. A101" />
+            <span class="text-danger" asp-validation-for="Room"></span>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div></div>

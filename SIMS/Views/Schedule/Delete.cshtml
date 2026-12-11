@@ -1,0 +1,14 @@
+@model ClassSession
+@{
+    ViewData["title"] = "Delete class slot";
+    ViewData["page"] = "Schedule";
+    ViewData["breadcrumb"] = "Delete";
+}
+<div class="card border-danger mb-4"><div class="card-body">
+    <h4 class="text-danger">Delete class slot</h4>
+    <p>Remove <strong>@Model.Course.Code - @Model.Course.Title</strong> on <strong>@Model.DayOfWeek</strong>, @Model.Range()? It disappears from every week. Attendance already recorded is kept.</p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div></div>

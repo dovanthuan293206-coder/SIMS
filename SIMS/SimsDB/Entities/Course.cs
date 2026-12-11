@@ -10,6 +10,9 @@ namespace SIMS.SimsDB.Entities
         public string Program { get; set; } = null!;
         public int Capacity { get; set; }
 
+        /// <summary>Users.Id of the faculty member who teaches this course (null = not assigned yet).</summary>
+        public int? FacultyId { get; set; }
+
         public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
     }
 }

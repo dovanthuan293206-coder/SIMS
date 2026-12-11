@@ -49,7 +49,8 @@ namespace SIMS.Services
                 Title = form.Title.Trim(),
                 Credits = form.Credits,
                 Program = form.Program,
-                Capacity = form.Capacity
+                Capacity = form.Capacity,
+                FacultyId = form.FacultyId
             };
 
             try
@@ -106,6 +107,7 @@ namespace SIMS.Services
             existing.Credits = form.Credits;
             existing.Program = form.Program;
             existing.Capacity = form.Capacity;
+            existing.FacultyId = form.FacultyId;
 
             try
             {

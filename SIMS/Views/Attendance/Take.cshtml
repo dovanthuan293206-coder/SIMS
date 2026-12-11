@@ -1,0 +1,76 @@
+@model AttendanceSheetViewModel
+@{
+    ViewData["title"] = "Take attendance";
+    ViewData["page"] = "Attendance";
+    ViewData["breadcrumb"] = "Take";
+    var statuses = Enum.GetValues<AttendanceStatus>();
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h4 class="mb-0">@Model.Course.Code - @Model.Course.Title</h4>
+        <div class="text-body-secondary">
+            @Model.Date.ToString("dddd dd/MM/yyyy")
+            @foreach (var s in Model.Sessions) { <span> &middot; @s.Range()@(string.IsNullOrEmpty(s.Room) ? "" : ", Room " + s.Room)</span> }
+            @if (Model.AlreadySaved) { <span class="badge text-bg-info ms-2">Already recorded - saving will update it</span> }
+        </div>
+    </div>
+    <form method="get" asp-action="Take" class="d-flex gap-2">
+        <input type="hidden" name="courseId" value="@Model.Course.CourseId" />
+        <input type="date" name="date" class="form-control" value="@Model.Date.Slug()" max="@DateTime.Today.Slug()" required />
+        <button type="submit" class="btn btn-outline-secondary">Go</button>
+    </form>
+</div>
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="alert alert-warning">No students are enrolled in this course yet.</div>
+}
+else
+{
+    <form asp-action="Take" method="post">
+        <input type="hidden" name="CourseId" value="@Model.Course.CourseId" />
+        <input type="hidden" name="Date" value="@Model.Date.Slug()" />
+        <div class="mb-2 d-flex gap-2 align-items-center">
+            <span class="text-body-secondary">Mark everyone as:</span>
+            <button type="button" class="btn btn-sm btn-outline-success" onclick="markAll('Present')">Present</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="markAll('Absent')">Absent</button>
+        </div>
+        <div class="card mb-3">
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead><tr><th style="width:6rem">ID</th><th>Student</th><th style="width:12rem">Status</th><th>Note</th></tr></thead>
+                    <tbody>
+                    @for (var i = 0; i < Model.Rows.Count; i++)
+                    {
+                        var row = Model.Rows[i];
+                        <tr>
+                            <td>@row.StudentId<input type="hidden" name="Rows[@i].StudentId" value="@row.StudentId" /></td>
+                            <td>@row.FullName</td>
+                            <td>
+                                <select name="Rows[@i].Status" class="form-select form-select-sm attendance-status">
+                                    @foreach (var st in statuses)
+                                    {
+                                        <option value="@st" selected="@(st == row.Status)">@st</option>
+                                    }
+                                </select>
+                            </td>
+                            <td><input name="Rows[@i].Note" value="@row.Note" maxlength="200" class="form-control form-control-sm" placeholder="Optional" /></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save attendance</button>
+        <a class="btn btn-outline-secondary" asp-action="History" asp-route-courseId="@Model.Course.CourseId">History</a>
+        <a class="btn btn-outline-secondary" asp-controller="Schedule" asp-action="Index" asp-route-date="@Model.Date.Slug()">Back to schedule</a>
+    </form>
+}
+
+@section javascripts {
+    <script>
+        function markAll(value) {
+            document.querySelectorAll('.attendance-status').forEach(function (s) { s.value = value; });
+        }
+    </script>
+}

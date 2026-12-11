@@ -85,6 +85,9 @@ namespace SIMS.Models
         [Range(1, 500, ErrorMessage = "Capacity must be between 1 and 500.")]
         public int Capacity { get; set; } = 30;
 
+        [Display(Name = "Lecturer")]
+        public int? FacultyId { get; set; }
+
         public static CourseFormViewModel From(Course c) => new()
         {
             CourseId = c.CourseId,
@@ -92,7 +95,8 @@ namespace SIMS.Models
             Title = c.Title,
             Credits = c.Credits,
             Program = c.Program,
-            Capacity = c.Capacity
+            Capacity = c.Capacity,
+            FacultyId = c.FacultyId
         };
     }
 }

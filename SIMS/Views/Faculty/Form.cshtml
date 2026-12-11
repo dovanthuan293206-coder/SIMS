@@ -1,0 +1,48 @@
+@model FacultyFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["title"] = isNew ? "Add faculty member" : "Edit faculty member";
+    ViewData["page"] = "Faculty";
+    ViewData["breadcrumb"] = isNew ? "Create" : "Edit";
+}
+<div class="card mb-4"><div class="card-body">
+    <h4>@ViewData["title"]</h4>
+    <form asp-action="@(isNew ? "Create" : "Edit")" method="post" class="row g-3">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="col-md-6">
+            <label class="form-label" asp-for="Username"></label>
+            <input class="form-control" asp-for="Username" autocomplete="off" />
+            <span class="text-danger" asp-validation-for="Username"></span>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" asp-for="Email"></label>
+            <input class="form-control" asp-for="Email" />
+            <span class="text-danger" asp-validation-for="Email"></span>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" asp-for="Password"></label>
+            <input class="form-control" asp-for="Password" autocomplete="new-password" />
+            <div class="form-text">@(isNew ? "At least 8 characters." : "Leave empty to keep the current password.")</div>
+            <span class="text-danger" asp-validation-for="Password"></span>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" asp-for="Phone"></label>
+            <input class="form-control" asp-for="Phone" />
+            <span class="text-danger" asp-validation-for="Phone"></span>
+        </div>
+        <div class="col-12">
+            <label class="form-label" asp-for="Address"></label>
+            <input class="form-control" asp-for="Address" />
+            <span class="text-danger" asp-validation-for="Address"></span>
+        </div>
+        <div class="col-12 form-check ms-2">
+            <input class="form-check-input" asp-for="Locked" />
+            <label class="form-check-label" asp-for="Locked"></label>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div></div>

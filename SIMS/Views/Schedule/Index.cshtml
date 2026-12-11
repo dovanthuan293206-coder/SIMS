@@ -1,0 +1,76 @@
+@model WeekViewModel
+@{
+    ViewData["title"] = "My schedule";
+    ViewData["page"] = "Schedule";
+    ViewData["breadcrumb"] = "Week";
+    var thisMonday = SIMS.Services.ScheduleService.MondayOf(DateTime.Today);
+    var isAdmin = User.IsInRole(RoleNames.Admin);
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h4 class="mb-0">@(isAdmin ? "Weekly schedule - all courses" : "My weekly schedule")</h4>
+        <div class="text-body-secondary">@Model.WeekStart.ToString("dd/MM/yyyy") - @Model.WeekEnd.ToString("dd/MM/yyyy") &middot; @Model.SessionCount class(es)</div>
+    </div>
+    <div class="btn-group" role="group" aria-label="Week navigation">
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-date="@Model.WeekStart.AddDays(-7).Slug()">&laquo; Previous</a>
+        <a class="btn @(Model.WeekStart == thisMonday ? "btn-secondary disabled" : "btn-outline-secondary")" asp-action="Index">This week</a>
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-date="@Model.WeekStart.AddDays(7).Slug()">Next &raquo;</a>
+    </div>
+    @if (Model.Courses.Count > 0)
+    {
+        <a class="btn btn-primary" asp-action="Create">Add class slot</a>
+    }
+</div>
+
+@if (Model.Courses.Count == 0)
+{
+    <div class="alert alert-info">@(isAdmin ? "There are no courses yet. Create a course first." : "You are not assigned to any course yet. Ask an administrator to assign you as the lecturer of a course.")</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-3">
+        @foreach (var day in Model.Days)
+        {
+            <div class="col">
+                <div class="card h-100 @(day.IsToday ? "border-primary" : "")">
+                    <div class="card-header d-flex justify-content-between align-items-center @(day.IsToday ? "bg-primary text-white" : "")">
+                        <span class="fw-semibold">@day.Date.DayOfWeek <small class="opacity-75">@day.Date.ToString("dd/MM")</small></span>
+                        <a class="btn btn-sm @(day.IsToday ? "btn-light" : "btn-outline-secondary")" asp-action="Create" asp-route-day="@day.Date.DayOfWeek" title="Add a class on this weekday">+</a>
+                    </div>
+                    <div class="card-body p-2">
+                        @if (day.Sessions.Count == 0)
+                        {
+                            <div class="text-body-secondary small p-2">No classes</div>
+                        }
+                        @foreach (var item in day.Sessions)
+                        {
+                            <div class="border rounded p-2 mb-2">
+                                <div class="fw-semibold">@item.Session.Range()</div>
+                                <div>@item.Session.Course.Code - @item.Session.Course.Title</div>
+                                <div class="text-body-secondary small mb-2">
+                                    @(string.IsNullOrEmpty(item.Session.Room) ? "No room set" : "Room " + item.Session.Room)
+                                    @if (isAdmin)
+                                    {
+                                        <span> &middot; @(item.Session.Course.FacultyId is int fid && Model.FacultyNames.TryGetValue(fid, out var teacher) ? teacher : "no lecturer")</span>
+                                    }
+                                </div>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @if (item.CanTakeAttendance)
+                                    {
+                                        <a class="btn btn-sm btn-success" asp-controller="Attendance" asp-action="Take" asp-route-courseId="@item.Session.CourseId" asp-route-date="@item.Date.Slug()">Attendance</a>
+                                    }
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Session.Id">Edit</a>
+                                    @if (isAdmin)
+                                    {
+                                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Session.Id">Delete</a>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <p class="text-body-secondary small">Class slots repeat every week. Editing a slot changes it for all weeks.</p>
+}
